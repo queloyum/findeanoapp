@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finde Año · Pantalla de la casa</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="tv">
+<div id="offline" class="offline" role="status" hidden>El servidor está apagado.</div>
+<header class="tv-top">
+  <h1>Finde Año</h1>
+  <button id="sound" class="btn quiet">Activar sonido</button>
+</header>
+<div class="tv-grid">
+  <section id="stage" class="stage">
+    <div id="invite" class="invite">
+      <img id="qr" alt="Código QR para entrar desde el móvil">
+      <div>
+        <h2>Escanea y juega</h2>
+        <p>Conecta el móvil a la misma wifi que este ordenador y apunta la cámara al código.</p>
+        <p class="url" id="url"></p>
+        <p class="soft" id="alt"></p>
+      </div>
+    </div>
+    <div id="game" hidden>
+      <div class="bar"><strong id="who"></strong><span id="clock" class="clock"></span></div>
+      <div class="sheet"><canvas id="canvas"></canvas><div id="cover" class="cover" hidden></div></div>
+      <div id="mask" class="mask"></div>
+      <div id="chat" class="chat"></div>
+    </div>
+  </section>
+  <aside>
+    <section class="block"><h2>Ranking</h2><div id="rank"></div></section>
+    <section class="block"><h2>Trivia</h2><div id="tstate"></div>
+      <details><summary>Ajustes</summary>
+        <form id="tform" class="tform">
+          <label class="check"><input type="checkbox" name="enabled"> Preguntas automáticas</label>
+          <label>Al día <input type="number" name="perDay" min="1" max="12"></label>
+          <label>Desde las <input type="number" name="from" min="0" max="23"></label>
+          <label>Hasta las <input type="number" name="to" min="1" max="24"></label>
+          <button class="btn">Guardar</button>
+        </form>
+      </details>
+    </section>
+    <section class="block"><h2>Partida</h2><div id="admin"></div></section>
+  </aside>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/comun.js"></script>
+<script src="/pantalla.js"></script>
+</body>
+</html>
