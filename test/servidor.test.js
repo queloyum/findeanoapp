@@ -47,7 +47,7 @@ async function phone(base, name) {
 test('13 móviles juegan un turno sincronizados', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'finde-'));
   const stateFile = path.join(dir, 'estado.json');
-  const app = createApp({ stateFile });
+  const app = createApp({ stateFile, groupWords: [] });
   const base = `http://127.0.0.1:${await app.listen(0)}`;
   try {
     const phones = [];
