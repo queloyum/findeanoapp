@@ -43,5 +43,13 @@
 {"cat":"Mundo","q":"¿Qué país ganó el Mundial de fútbol de 1998?","a":["Francia","Brasil","Croacia","Alemania"],"fact":"Zidane marcó dos goles en la final contra Brasil."},
 {"cat":"Mundo","q":"¿Qué organismo quitó la homosexualidad de su lista de enfermedades en 1990?","a":["La OMS","La ONU","La Cruz Roja","El Consejo de Europa"],"fact":"Por eso el 17 de mayo es el día contra la homofobia, la transfobia y la bifobia."},
 {"cat":"Mundo","q":"¿Qué humorista salió del armario en la portada de «Time» en 1997?","a":["Ellen DeGeneres","Rosie O'Donnell","Wanda Sykes","Whoopi Goldberg"],"fact":"Su personaje en la serie «Ellen» lo hizo ese mismo mes."},
-{"cat":"Mundo","q":"¿En qué año empezaron a circular las monedas y billetes de euro?","a":["2002","1999","2000","2004"],"fact":"Como moneda electrónica existía desde 1999."}
+{"cat":"Mundo","q":"¿En qué año empezaron a circular las monedas y billetes de euro?","a":["2002","1999","2000","2004"],"fact":"Como moneda electrónica existía desde 1999."},
+{"cat":"Tecnología","q":"¿Cuál de estos programas NO servía para bajar música, como hacía Ares?","a":["Nero","eMule","LimeWire","Kazaa"],"fact":"Nero era para grabar los CD con lo que habías bajado."},
+{"cat":"Tecnología","q":"¿Qué tipo de programa era Ares?","a":["De intercambio de archivos","Un antivirus","De mensajería","Un editor de fotos"],"fact":"Bajabas una canción y nunca sabías qué ibas a recibir."},
+{"cat":"Tecnología","q":"¿En qué década salió a la venta el primer Walkman?","a":["Los 70","Los 60","Los 80","Los 90"],"fact":"Sony lo lanzó en Japón en 1979."},
+{"cat":"Tecnología","q":"¿Qué evitaba el sistema «anti-shock» de los discman?","a":["Que la música saltara al moverte","Que se gastaran las pilas","Que se rayara el CD","Que te diera calambre"],"fact":"Guardaba unos segundos de música en memoria por adelantado."},
+{"cat":"Tecnología","q":"¿Con qué formato quiso Sony reemplazar al casete en los 90?","a":["MiniDisc","LaserDisc","Betamax","Memory Stick"],"fact":"Salió en 1992 y triunfó sobre todo en Japón."},
+{"cat":"Música","q":"¿De qué ciudad es Shakira?","a":["Barranquilla","Cartagena","Medellín","Cali"],"fact":"Tiene allí una estatua de más de seis metros."},
+{"cat":"Música","q":"¿En qué disco de Shakira está «Ciega, sordomuda»?","a":["¿Dónde están los ladrones?","Pies descalzos","Servicio de lavandería","Fijación oral"],"fact":"El título viene de un robo real: le quitaron una maleta con letras de canciones."},
+{"cat":"Música","q":"¿Con quién canta Shakira «La tortura»?","a":["Alejandro Sanz","Juanes","Miguel Bosé","Carlos Vives"],"fact":"Salió en 2005, en «Fijación oral»."}
 ]
