@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+# Datos de cada casa: jugadores, palabras y puntos
+data/estado.json
+data/estado.json.tmp

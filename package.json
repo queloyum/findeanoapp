@@ -1,0 +1,12 @@
+{
+  "name": "finde-ano",
+  "version": "0.1.0",
+  "description": "Juegos para grupos en la misma casa: dibuja y adivina, y trivia a lo largo del día. Servidor local, sin internet.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" }
+}
