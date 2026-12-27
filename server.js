@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const { exec } = require('child_process');
 const { Pictionary } = require('./lib/pictionary');
 const { Trivia } = require('./lib/trivia');
+const { Tesoro } = require('./lib/tesoro');
 const { qrSvg } = require('./lib/qr');
 const { UserError, normalize } = require('./lib/util');
 
@@ -38,7 +39,15 @@ function lanAddresses() {
   return found.sort((a, b) => b.score - a.score).map((f) => f.address);
 }
 
-function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), now, random } = {}) {
+const ROSTER = readJson(path.join(__dirname, 'data', 'jugadores.json'));
+const GROUP_WORDS = readJson(path.join(__dirname, 'data', 'palabras-grupo.json'));
+/** "@milton" para la gente del grupo; null para el resto. */
+const rosterAvatar = (name) => {
+  const key = normalize(name);
+  return ROSTER.some((n) => normalize(n) === key) ? `@${key}` : null;
+};
+
+function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), groupWords = GROUP_WORDS, now, random } = {}) {
   let saved = {};
   if (fs.existsSync(stateFile)) {
     try {
@@ -49,7 +58,15 @@ function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), no
       console.error(`No pude leer los datos guardados. Los dejo en ${backup} y empiezo de cero.`);
     }
   }
-  const store = { players: saved.players || {}, words: saved.words || [], trivia: saved.trivia };
+  const store = { players: saved.players || {}, words: saved.words || [], trivia: saved.trivia, tesoro: saved.tesoro };
+  for (const p of Object.values(store.players)) {
+    p.tes = p.tes || 0;
+    p.avatar = rosterAvatar(p.name) || p.avatar;
+  }
+  const knownWords = new Set(store.words.map((w) => normalize(w.text)));
+  for (const text of groupWords) {
+    if (!knownWords.has(normalize(text))) store.words.push({ id: crypto.randomBytes(5).toString('hex'), text, by: null, used: false });
+  }
   const clients = new Set(); // { res, id, host }
   let port = 0;
 
@@ -82,13 +99,13 @@ function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), no
     const base = {
       now: (now || Date.now)(),
       players: Object.values(store.players).map((p) => ({
-        id: p.id, name: p.name, avatar: p.avatar, pic: p.pic, triv: p.triv, online: isOnline(p.id),
+        id: p.id, name: p.name, avatar: p.avatar, pic: p.pic, triv: p.triv, tes: p.tes, online: isOnline(p.id),
       })),
       words: { total: store.words.length, mine: client.host ? [] : store.words.filter((w) => w.by === client.id).map((w) => ({ id: w.id, text: w.text })) },
       pic: pictionary.view(client.id),
     };
-    if (client.host) return { ...base, host: true, urls: urls(), trivia: trivia.hostView() };
-    return { ...base, me: client.id, trivia: trivia.view(client.id) };
+    if (client.host) return { ...base, host: true, urls: urls(), trivia: trivia.hostView(), tesoro: tesoro.common() };
+    return { ...base, me: client.id, trivia: trivia.view(client.id), tesoro: tesoro.view(client.id, client.token) };
   }
 
   let pending = false;
@@ -113,12 +130,16 @@ function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), no
     announce: (seq) => { for (const c of clients) send(c, 'trivia', { seq }); },
   });
 
+  const tesoro = new Tesoro({
+    store, changed, now, notify: (text) => { for (const c of clients) send(c, 'notice', { text }); },
+  });
+
   // ---- Acciones ----
   function join({ name, avatar }) {
     const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 16);
     const key = normalize(clean) || clean;
     if (!clean) throw new UserError('Escribe tu nombre.');
-    const icon = [...String(avatar || '')].slice(0, 4).join('') || '🙂';
+    const icon = rosterAvatar(clean) || [...String(avatar || '')].slice(0, 4).join('').replace(/^@+/, '') || '🙂';
     const same = Object.values(store.players).find((p) => (normalize(p.name) || p.name) === key);
     if (same) {
       // Mismo nombre y desconectado: es la misma persona que vuelve (otro navegador, otra IP…).
@@ -130,7 +151,7 @@ function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), no
     }
     if (Object.keys(store.players).length >= MAX_PLAYERS) throw new UserError('La casa está llena.');
     const id = crypto.randomBytes(6).toString('hex');
-    store.players[id] = { id, name: clean, avatar: icon, token: crypto.randomUUID(), pic: 0, triv: 0 };
+    store.players[id] = { id, name: clean, avatar: icon, token: crypto.randomUUID(), pic: 0, triv: 0, tes: 0 };
     changed();
     return { token: store.players[id].token };
   }
@@ -167,22 +188,31 @@ function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), no
       store.words = store.words.filter((w) => !(w.id === b.id && w.by === id));
       changed();
     },
+    paperSave: (id, b) => tesoro.save(id, b.token, b),
+    paperRemove: (id) => tesoro.remove(id),
+    treasureWord: (id, b) => tesoro.word(id, b.text),
     triviaOpen: (id) => trivia.open(id),
     triviaAnswer: (id, b) => trivia.answer(id, b.seq, b.choice),
   };
   const hostActions = {
     stop: () => pictionary.stop(),
+    treasureStart: () => tesoro.start(),
+    treasureEnd: () => tesoro.end(),
+    treasureReset: (b) => tesoro.reset(b),
+    treasurePlaces: () => ({ papers: tesoro.places() }),
+    treasureClue: (b) => tesoro.setClue(b),
     triviaLaunch: () => trivia.launch(),
     triviaClose: () => trivia.close(),
     triviaConfig: (b) => trivia.configure(b),
     kick: (b) => {
       if (!Object.hasOwn(store.players, b.id)) return;
       delete store.players[b.id];
+      tesoro.forget(b.id);
       for (const c of clients) if (c.id === b.id) { send(c, 'nosession', {}); c.res.end(); }
       changed();
     },
     resetScores: () => {
-      for (const p of Object.values(store.players)) p.pic = p.triv = 0;
+      for (const p of Object.values(store.players)) p.pic = p.triv = p.tes = 0;
       changed();
     },
   };
@@ -214,7 +244,7 @@ function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), no
     if (host && !isLocal(req)) return json(res, 403, { error: 'Solo desde el ordenador de la casa.' });
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
     const player = host ? null : byToken(url.searchParams.get('token'));
-    const client = { res, id: player ? player.id : null, host };
+    const client = { res, id: player ? player.id : null, token: player ? player.token : null, host };
     if (!host && !player) {
       send(client, 'nosession', {});
       return res.end();
@@ -274,6 +304,12 @@ function createApp({ stateFile = path.join(__dirname, 'data', 'estado.json'), no
     if (req.method === 'POST' && url.pathname === '/api') return readAction(req, res);
     if (req.method !== 'GET') return json(res, 405, { error: 'No permitido.' });
     if (url.pathname === '/events') return openStream(req, res, url);
+    if (url.pathname === '/jugadores') {
+      return json(res, 200, ROSTER.map((name) => {
+        const p = Object.values(store.players).find((x) => normalize(x.name) === normalize(name));
+        return { name, avatar: rosterAvatar(name), online: !!p && isOnline(p.id) };
+      }));
+    }
     if (url.pathname === '/qr.svg') {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' });
       return res.end(qrSvg(urls()[0] || `http://localhost:${port}`));
