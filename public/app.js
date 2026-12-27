@@ -24,38 +24,44 @@ const send = (action, data = {}) =>
   });
 
 // ---- Entrar ----
-function renderJoin() {
+async function renderJoin() {
   nav.hidden = true;
-  document.body.classList.remove('playing');
+  document.body.classList.remove('playing', 'typing');
   shown = 'join';
-  let avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  view._html = null;
+  let roster = [];
+  try {
+    roster = await (await fetch('/jugadores')).json();
+  } catch {
+    toast('No hay conexión con el ordenador de la casa.');
+  }
+  if (shown !== 'join') return;
   view.innerHTML = `
-    <form class="join">
+    <section class="join">
       <h1>Finde Año</h1>
-      <p>Dibujad, adivinad y no os fiéis de nadie en la trivia.</p>
-      <label for="name">Tu nombre</label>
-      <input id="name" maxlength="16" autocomplete="off" required>
-      <fieldset><legend>Tu cara</legend>
-        ${AVATARS.map((a) => `<button type="button" class="face" aria-pressed="${a === avatar}">${a}</button>`).join('')}
-      </fieldset>
-      <button class="btn main">Entrar</button>
-    </form>`;
-  $('#name').value = localStorage.getItem('name') || '';
-  $('fieldset').onclick = (e) => {
-    const b = e.target.closest('.face');
-    if (!b) return;
-    avatar = b.textContent;
-    view.querySelectorAll('.face').forEach((f) => f.setAttribute('aria-pressed', f === b));
-  };
-  $('form').onsubmit = async (e) => {
-    e.preventDefault();
-    const name = $('#name').value.trim();
+      <h2>¿Quién eres?</h2>
+      <div class="roster">${roster.map((p) => `<button type="button" data-name="${esc(p.name)}" ${p.online ? 'disabled' : ''}>${cara(p.avatar)}<span>${esc(p.name)}</span></button>`).join('')}</div>
+      <details><summary>No estoy en la lista</summary>
+        <form class="stack"><label for="name">Tu nombre</label>
+          <input id="name" maxlength="16" autocomplete="off" required>
+          <button class="btn main">Entrar</button></form>
+      </details>
+    </section>`;
+  const enter = async (name) => {
+    const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
     const r = await send('join', { name, avatar });
     if (!r) return;
     token = r.token;
     localStorage.setItem('token', token);
-    localStorage.setItem('name', name);
     start();
+  };
+  $('.roster').onclick = (e) => {
+    const b = e.target.closest('[data-name]');
+    if (b) enter(b.dataset.name);
+  };
+  $('form').onsubmit = (e) => {
+    e.preventDefault();
+    enter($('#name').value.trim());
   };
 }
 
@@ -80,6 +86,10 @@ function start() {
     trivia() {
       chime();
       if (tab !== 'trivia') toast('Nueva pregunta de trivia');
+    },
+    notice(m) {
+      chime([523, 659, 784]);
+      toast(m.text);
     },
     nosession() {
       disconnect();
@@ -118,6 +128,7 @@ function render() {
   if (!playing) document.body.classList.remove('typing');
   if (tab === 'dibuja') playing ? renderPlay() : renderLobby();
   if (tab === 'trivia') renderTrivia();
+  if (tab === 'tesoro') renderTreasure();
   if (tab === 'palabras') renderWords();
   if (tab === 'ranking') renderRanking();
 }
@@ -136,18 +147,18 @@ function renderLobby() {
     return paint(view, g.options
       ? `<section class="center"><h1>Te toca dibujar</h1>${head}<p>Elige una palabra. Que no la vea nadie.</p>
          <div class="stack">${g.options.map((w, i) => `<button class="btn main big" data-choose="${i}">${esc(w)}</button>`).join('')}</div></section>`
-      : `<section class="center"><div class="huge">${esc(player(g.drawer).avatar)}</div><h1>${esc(player(g.drawer).name)} está eligiendo palabra</h1>${head}</section>`);
+      : `<section class="center">${cara(player(g.drawer).avatar, 'grande')}<h1>${esc(player(g.drawer).name)} está eligiendo palabra</h1>${head}</section>`);
   }
   const online = S.players.filter((p) => p.online);
   const podium = g.phase === 'end'
     ? `<section class="block"><h2>Así ha quedado</h2>${Object.entries(g.scores).sort((a, b) => b[1] - a[1])
-        .map(([id, pts], i) => `<div class="row"><em>${i + 1}</em><span>${esc(player(id).avatar)} ${esc(player(id).name)}</span><strong>${pts}</strong></div>`)
+        .map(([id, pts], i) => `<div class="row"><em>${i + 1}</em><span>${cara(player(id).avatar)} ${esc(player(id).name)}</span><strong>${pts}</strong></div>`)
         .join('') || '<p class="soft">Nadie ha puntuado.</p>'}</section>` : '';
   paint(view, `
     <h1>${g.phase === 'end' ? '¿Otra partida?' : 'Dibuja y adivina'}</h1>
     ${podium}
     <section class="block"><h2>En la casa: ${online.length}</h2>
-      <div class="people">${online.map((p) => `<span>${esc(p.avatar)} ${esc(p.name)}</span>`).join('')}</div></section>
+      <div class="people">${online.map((p) => `<span>${cara(p.avatar)} ${esc(p.name)}</span>`).join('')}</div></section>
     <section class="block opts">
       <h2>Cuántas veces dibuja cada uno</h2>${seg('rounds', [[1, 'Una'], [2, 'Dos'], [3, 'Tres']])}
       <h2>Tiempo por dibujo</h2>${seg('seconds', [[60, '60 s'], [80, '80 s'], [120, '120 s']])}
@@ -193,7 +204,7 @@ function renderPlay() {
   cover.hidden = g.phase !== 'reveal';
   if (g.phase === 'reveal') {
     paint(cover, `<p>Era</p><h1>${esc(g.word)}</h1>${Object.entries(g.gains).sort((a, b) => b[1] - a[1]).slice(0, 6)
-      .map(([id, n]) => `<div>${esc(player(id).avatar)} ${esc(player(id).name)} <strong>+${n}</strong></div>`).join('') || '<div>No lo ha adivinado nadie</div>'}`);
+      .map(([id, n]) => `<div>${cara(player(id).avatar)} ${esc(player(id).name)} <strong>+${n}</strong></div>`).join('') || '<div>No lo ha adivinado nadie</div>'}`);
   }
   const input = $('#guess');
   if (input) {
@@ -317,6 +328,86 @@ setInterval(() => {
   if (tab === 'trivia' && c && c.status === 'open' && serverNow() >= c.deadline) renderTrivia();
 }, 500);
 
+// ---- Búsqueda del tesoro ----
+let editing = false;
+function renderTreasure() {
+  const t = S.tesoro;
+  const key = t.phase === 'prep' ? `tesoro-prep-${editing}` : `tesoro-${t.phase}`;
+  const race = byRace(t).map((r) => `<div class="row ${r.id === S.me ? 'me' : ''}">${cara(player(r.id).avatar)}<span>${esc(player(r.id).name)}</span><strong>${r.step} de ${r.total}</strong></div>`).join('');
+
+  if (t.phase === 'prep' && editing) {
+    if (mount(key, `<h1>Tu escondite</h1>
+      <form id="pform" class="block">
+        <label for="place">¿Dónde está exactamente?</label>
+        <p class="soft">Habitación o zona, mueble, altura, qué hay al lado. Cuanto más detalle, mejor pista. Solo lo ves tú.</p>
+        <textarea id="place" rows="6" maxlength="600" required></textarea>
+        <label for="clue">Pista (opcional)</label>
+        <p class="soft">Si la dejas vacía, la escribe Claude a partir del sitio.</p>
+        <textarea id="clue" rows="3" maxlength="400"></textarea>
+        <button class="btn main">Guardar</button>
+        <button type="button" class="btn quiet" data-cancel>Cancelar</button>
+      </form>`)) {
+      const m = t.mine || {};
+      $('#place').value = m.place || '';
+      $('#clue').value = m.clue || '';
+      $('#pform').onsubmit = async (e) => {
+        e.preventDefault();
+        if (!(await send('paperSave', { place: $('#place').value, clue: $('#clue').value }))) return;
+        editing = false;
+        render();
+      };
+    }
+    return;
+  }
+
+  if (t.phase === 'running') {
+    mount(key, `<h1>Búsqueda del tesoro</h1><section id="hunt" class="block ask"></section>
+      <form id="tform" class="guess"><input id="tword" placeholder="Palabra del papel" aria-label="Palabra del papel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"><button class="btn main">Probar</button></form>
+      <section class="block"><h2>Cómo van</h2><div id="race"></div></section>`) && ($('#tform').onsubmit = onTreasureWord);
+    const h = t.hunt;
+    $('#tform').hidden = !h.clue;
+    paint($('#hunt'), h.clue
+      ? `<h2>Pista ${h.step + 1} de ${h.total}</h2><p class="q">${esc(h.clue)}</p><p class="soft">Cuando encuentres el papel, escribe su palabra y déjalo donde estaba para los demás.</p>`
+      : `<h2>¡Los has encontrado todos!</h2><p>Has acabado en el puesto ${t.finished.indexOf(S.me) + 1}. No des pistas a nadie.</p>`);
+    return paint($('#race'), race);
+  }
+
+  mount(key, '');
+  if (t.phase === 'done') {
+    return paint(view, `<h1>Búsqueda terminada</h1><section class="block">${race}</section>`);
+  }
+  const m = t.mine;
+  let mine;
+  if (m && m.locked) {
+    mine = `<section class="block"><h2>Tu papel está guardado</h2><p>Lo escribiste desde otro móvil o navegador, así que aquí no se enseña.</p><button class="btn quiet" data-delpaper>Borrarlo y empezar otra vez</button></section>`;
+  } else if (m) {
+    mine = `<section class="block"><h2>Escribe esta palabra en tu papel</h2><p class="secret">${esc(m.word.toUpperCase())}</p>
+      <p>${esc(m.place)}</p>
+      <p class="soft">${m.clue ? `Pista${m.clueBy === 'claude' ? ' de Claude' : ''}: ${esc(m.clue)}` : 'Pista pendiente: la escribirá Claude.'}</p>
+      <button class="btn" data-editpaper>Cambiar</button><button class="btn quiet" data-delpaper>Borrar mi papel</button></section>`;
+  } else if (t.papers.length < t.max) {
+    mine = `<section class="block"><h2>¿Escondes uno de los papeles?</h2><p>La app te dará la palabra que tienes que escribir en él.</p><button class="btn main big" data-editpaper>Yo escondo uno</button></section>`;
+  } else mine = '<section class="block"><p>Ya están los cinco papeles escondidos. Solo queda esperar a que empiece.</p></section>';
+  paint(view, `<h1>Búsqueda del tesoro</h1>
+    <p>Hay cinco papeles escondidos. Cada uno lleva una palabra: escríbela aquí y te da la pista del siguiente.</p>${mine}
+    <section class="block"><h2>Papeles: ${t.papers.length} de ${t.max}</h2>${papersHtml(t, player)}</section>`);
+}
+
+async function onTreasureWord(e) {
+  e.preventDefault();
+  const input = $('#tword');
+  if (!input.value.trim()) return;
+  const r = await send('treasureWord', { text: input.value });
+  if (!r) return;
+  if (r.result === 'no') return toast('Esa palabra no es. Espera 10 segundos para probar otra.');
+  input.value = '';
+  if (r.result === 'luego') return toast('Es de otro papel. Recuérdala: te hará falta más adelante.');
+  if (r.points) {
+    chime([784, 1047]);
+    toast(`¡Bien! +${r.points} puntos`);
+  }
+}
+
 // ---- Palabras ----
 function renderWords() {
   if (mount('palabras', `<h1>Palabras del grupo</h1>
@@ -341,8 +432,7 @@ function renderWords() {
 function renderRanking() {
   mount('ranking', '');
   paint(view, `<h1>Ranking</h1><section class="block">
-    <div class="row head"><em></em><span></span><small>Dibujo</small><small>Trivia</small><strong>Total</strong></div>
-    ${byScore(S.players).map((p, i) => `<div class="row ${p.id === S.me ? 'me' : ''} ${p.online ? '' : 'off'}"><em>${i + 1}</em><span>${esc(p.avatar)} ${esc(p.name)}</span><small>${p.pic}</small><small>${p.triv}</small><strong>${p.pic + p.triv}</strong></div>`).join('')}
+    ${byScore(S.players).map((p, i) => `<div class="row ${p.id === S.me ? 'me' : ''} ${p.online ? '' : 'off'}"><em>${i + 1}</em>${cara(p.avatar)}<span>${esc(p.name)}<small>Dibujo ${p.pic} · Trivia ${p.triv} · Tesoro ${p.tes}</small></span><strong>${total(p)}</strong></div>`).join('')}
   </section>${['choosing', 'drawing', 'reveal'].includes(S.pic.phase) ? '<button class="btn quiet" data-stop>Terminar la partida para todos</button>' : ''}`);
 }
 
@@ -360,6 +450,9 @@ view.addEventListener('click', async (e) => {
   else if (d.size) { brush.w = +d.size; markBrush(); }
   else if ('undo' in d) { if (lienzo.strokes.length) queue({ u: 1 }); }
   else if ('clear' in d) { if (lienzo.strokes.length) queue({ x: 1 }); }
+  else if ('editpaper' in d) { editing = true; renderTreasure(); }
+  else if ('cancel' in d) { editing = false; renderTreasure(); }
+  else if ('delpaper' in d) { if (confirm('¿Borrar tu papel? Al crearlo de nuevo cambiará la palabra.')) send('paperRemove'); }
   else if ('open' in d) send('triviaOpen');
   else if (d.answer) send('triviaAnswer', { seq: S.trivia.current.seq, choice: +d.answer });
   else if (d.remove) send('removeWord', { id: d.remove });

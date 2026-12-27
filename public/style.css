@@ -29,19 +29,15 @@ h3 { font-size: 1rem; }
 .phone main { max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom)); display: grid; gap: 14px; align-content: start; }
 .phone { user-select: none; -webkit-user-select: none; }
 .phone input, .phone textarea { user-select: text; -webkit-user-select: text; }
-nav { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 2; }
-nav button { border: 0; background: none; padding: 16px 2px; font-size: .92rem; font-weight: 600; color: var(--soft); position: relative; }
+nav { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 2; }
+nav button { border: 0; background: none; padding: 16px 0; font-size: .85rem; font-weight: 600; color: var(--soft); position: relative; }
 nav button[aria-current=page] { color: var(--green); box-shadow: inset 0 4px var(--green); }
 nav i { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--red); top: 11px; margin-left: 3px; }
 
 input:not([type=checkbox]), textarea { width: 100%; padding: 13px; border: 2px solid var(--line); border-radius: 14px; background: #fff; }
 .join { display: grid; gap: 14px; padding-top: 6vh; }
 .join h1 { font-size: 3rem; color: var(--green); }
-.join label, .join legend { font-weight: 700; }
-fieldset { border: 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-legend { margin-bottom: 6px; }
-.face { border: 0; background: none; border-radius: 12px; font-size: 1.6rem; padding: 6px 0; }
-.face[aria-pressed=true] { background: var(--yellow); }
+.join label, form.block > label { font-weight: 700; }
 
 .people, .words { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .words { gap: 8px; }
@@ -51,15 +47,30 @@ legend { margin-bottom: 6px; }
 .seg button { border: 0; background: none; border-radius: 9px; padding: 10px 4px; font-weight: 600; }
 .seg [aria-pressed=true] { background: var(--green); color: #fff; }
 .center { min-height: 68vh; display: grid; gap: 14px; align-content: center; justify-items: center; text-align: center; }
-.huge { font-size: 5rem; line-height: 1; }
+.cara { width: 1.9em; height: 1.9em; flex: none; vertical-align: middle; overflow: visible; }
+.cara.emoji { display: inline-grid; place-items: center; font-size: 1.3em; width: 1.46em; height: 1.46em; }
+.cara.grande { width: 150px; height: 150px; }
+.cara.emoji.grande { font-size: 90px; }
+.cara .linea { fill: none; stroke: #17211d; stroke-width: 4; stroke-linecap: round; }
+.cara .ojos { transform-origin: 50px 50px; animation: parpadeo 4.8s var(--t) infinite; }
+.cara.grande .cuerpo, .roster .cara .cuerpo { transform-origin: 50px 90px; animation: respira 2.4s var(--t) ease-in-out infinite; }
+@keyframes parpadeo { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes respira { 50% { transform: scale(1.04, .95); } }
+@media (prefers-reduced-motion: reduce) { .cara * { animation: none !important; } }
+.roster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.roster button { border: 0; border-radius: 16px; background: var(--card); padding: 12px 4px 10px; display: grid; justify-items: center; gap: 6px; font-weight: 700; }
+.roster .cara { width: 68px; height: 68px; }
+.roster button:disabled { opacity: .4; }
+.join details .stack { padding-top: 12px; }
+.secret { font-size: 1.8rem; font-weight: 800; letter-spacing: .04em; color: var(--green); overflow-wrap: anywhere; }
 
 .row { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-variant-numeric: tabular-nums; }
 .row + .row { border-top: 1px solid var(--line); }
 .row em { font-style: normal; color: var(--soft); width: 1.4em; }
 .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row small { width: 3.6em; text-align: right; color: var(--soft); }
+.row small { color: var(--soft); font-size: .8rem; font-weight: 400; }
+.row span small { display: block; }
 .row strong { min-width: 3em; text-align: right; }
-.row.head strong { font-size: .8rem; }
 .row.me span { font-weight: 800; color: var(--green); }
 .row.off span { opacity: .5; }
 

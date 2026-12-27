@@ -56,7 +56,7 @@ function connect(query, handlers) {
     es = new EventSource(`/events?${query}`);
     es.onopen = () => ($('#offline').hidden = true);
     es.onerror = () => ($('#offline').hidden = false);
-    for (const name of ['state', 'draw', 'trivia', 'nosession', 'ping']) {
+    for (const name of ['state', 'draw', 'trivia', 'notice', 'nosession', 'ping']) {
       es.addEventListener(name, (e) => {
         last = Date.now();
         const data = JSON.parse(e.data);
@@ -186,4 +186,17 @@ function chatHtml(chat, player) {
     .join('');
 }
 
-const byScore = (players) => players.slice().sort((a, b) => b.pic + b.triv - (a.pic + a.triv) || a.name.localeCompare(b.name));
+const total = (p) => p.pic + p.triv + p.tes;
+const byScore = (players) => players.slice().sort((a, b) => total(b) - total(a) || a.name.localeCompare(b.name));
+
+const byRace = (t) => t.race.slice().sort((a, b) => {
+  const fa = t.finished.indexOf(a.id), fb = t.finished.indexOf(b.id);
+  if (fa >= 0 || fb >= 0) return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb);
+  return b.step - a.step;
+});
+const papersHtml = (t, player) => Array.from({ length: t.max }, (_, i) => {
+  const p = t.papers[i];
+  return p
+    ? `<div class="row">${cara(player(p.by).avatar)}<span>${esc(player(p.by).name)}</span><small>${p.ready ? 'Listo' : 'Falta la pista'}</small></div>`
+    : '<div class="row off"><span>Libre</span></div>';
+}).join('');
