@@ -3,7 +3,7 @@
 Juegos para un grupo en la misma casa. Un ordenador hace de servidor y los móviles entran por la wifi escaneando un QR. No hay que instalar nada en los móviles y, una vez descargado, funciona sin internet.
 
 - **Dibuja y adivina:** todos a la vez. Una persona dibuja, el resto escribe qué es, y el turno pasa al azar hasta que han dibujado todos. Se puede jugar con las palabras del grupo o mezcladas con las que vienen incluidas.
-- **Trivia:** 5 preguntas de cultura general que saltan por sorpresa a lo largo del día, separadas entre una y dos horas.
+- **Trivia:** 5 preguntas sobre los 90 y principios de los 2000 que saltan por sorpresa a lo largo del día, separadas entre una y dos horas.
 - **Búsqueda del tesoro:** cinco personas esconden un papel y guardan en la app dónde está. La palabra de cada papel da la pista del siguiente.
 - **Ranking** común para todo.
 
