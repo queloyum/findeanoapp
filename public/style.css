@@ -54,6 +54,25 @@ input:not([type=checkbox]), textarea { width: 100%; padding: 13px; border: 2px s
 .cara .linea { fill: none; stroke: #17211d; stroke-width: 4; stroke-linecap: round; }
 .cara .ojos { transform-origin: 50px 50px; animation: parpadeo 4.8s var(--t) infinite; }
 .cara.grande .cuerpo, .roster .cara .cuerpo { transform-origin: 50px 90px; animation: respira 2.4s var(--t) ease-in-out infinite; }
+.cara .linea.fina { stroke-width: 1.8; }
+.cara :is(.susto, .coleta, .beso, .helado, .ceja, .aji, .mueca, .gafas, .pelo) { animation: 3.6s var(--t) ease-in-out infinite; }
+.cara .susto { transform-origin: 50px 50px; animation-name: susto; }
+.cara .coleta { transform-origin: 28px 36px; animation-name: vaiven; }
+.cara .beso { transform-origin: 50px 75px; animation-name: beso; }
+.cara .helado { animation-name: helado; }
+.cara .ceja { animation-name: ceja; }
+.cara .aji { transform-origin: 75px 60px; animation-name: vaiven; animation-duration: 1.8s; }
+.cara .mueca { transform-origin: 41px 71px; animation-name: mueca; }
+.cara .gafas { animation-name: gafas; }
+.cara .pelo { transform-origin: 50px 40px; animation-name: pelo; }
+@keyframes susto { 0%, 60%, 100% { transform: scale(1); } 70%, 90% { transform: scale(1.14); } }
+@keyframes vaiven { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+@keyframes beso { 0%, 60%, 100% { transform: scale(1); } 75% { transform: scale(.72, 1.15); } }
+@keyframes helado { 0%, 45%, 100% { transform: none; } 65%, 80% { transform: translate(-9px, -7px); } }
+@keyframes ceja { 0%, 50%, 100% { transform: none; } 62%, 85% { transform: translateY(-4px); } }
+@keyframes mueca { 0%, 50%, 100% { transform: none; } 65%, 85% { transform: rotate(-9deg); } }
+@keyframes gafas { 0%, 50%, 100% { transform: none; } 65%, 85% { transform: translateY(-10px); } }
+@keyframes pelo { 0%, 100% { transform: skewX(-3deg); } 50% { transform: skewX(4deg); } }
 @keyframes parpadeo { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
 @keyframes respira { 50% { transform: scale(1.04, .95); } }
 @media (prefers-reduced-motion: reduce) { .cara * { animation: none !important; } }
