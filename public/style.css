@@ -55,7 +55,7 @@ input:not([type=checkbox]), textarea { width: 100%; padding: 13px; border: 2px s
 .cara .ojos { transform-origin: 50px 50px; animation: parpadeo 4.8s var(--t) infinite; }
 .cara.grande .cuerpo, .roster .cara .cuerpo { transform-origin: 50px 90px; animation: respira 2.4s var(--t) ease-in-out infinite; }
 .cara .linea.fina { stroke-width: 1.8; }
-.cara :is(.susto, .coleta, .beso, .helado, .ceja, .aji, .mueca, .gafas, .pelo) { animation: 3.6s var(--t) ease-in-out infinite; }
+.cara :is(.susto, .coleta, .beso, .helado, .ceja, .aji, .mueca, .gafas, .pelo, .moto, .nota, .ladea, .guino, .perro) { animation: 3.6s var(--t) ease-in-out infinite; }
 .cara .susto { transform-origin: 50px 50px; animation-name: susto; }
 .cara .coleta { transform-origin: 28px 36px; animation-name: vaiven; }
 .cara .beso { transform-origin: 50px 75px; animation-name: beso; }
@@ -65,6 +65,16 @@ input:not([type=checkbox]), textarea { width: 100%; padding: 13px; border: 2px s
 .cara .mueca { transform-origin: 41px 71px; animation-name: mueca; }
 .cara .gafas { animation-name: gafas; }
 .cara .pelo { transform-origin: 50px 40px; animation-name: pelo; }
+.cara .moto { animation-name: moto; animation-duration: .3s; }
+.cara .nota { animation-name: nota; animation-duration: 2.4s; }
+.cara .ladea { transform-origin: 50px 95px; animation-name: ladea; }
+.cara .guino { transform-origin: 61px 53px; animation-name: guino; }
+.cara .perro { animation-name: perro; }
+@keyframes moto { 50% { transform: translateY(-1px); } }
+@keyframes nota { 0% { transform: translate(-3px, 8px); opacity: 0; } 30%, 60% { opacity: 1; } 100% { transform: translate(3px, -14px); opacity: 0; } }
+@keyframes ladea { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(4deg); } }
+@keyframes guino { 0%, 60%, 80%, 100% { transform: scaleY(1); } 65%, 75% { transform: scaleY(.1); } }
+@keyframes perro { 0%, 25%, 100% { transform: translate(27px, 0); } 45%, 85% { transform: none; } }
 @keyframes susto { 0%, 60%, 100% { transform: scale(1); } 70%, 90% { transform: scale(1.14); } }
 @keyframes vaiven { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
 @keyframes beso { 0%, 60%, 100% { transform: scale(1); } 75% { transform: scale(.72, 1.15); } }

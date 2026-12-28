@@ -2,6 +2,7 @@
 /* Caras dibujadas a mano a partir de las fotos. Las fotos no están en el repositorio. */
 const cabezaDe = (piel, orejas = true) => `<g fill="${piel}">${orejas ? '<ellipse cx="27" cy="54" rx="4.5" ry="7"/><ellipse cx="73" cy="54" rx="4.5" ry="7"/>' : ''}<path d="M41 68h18v22H41z"/></g><path d="M41 77q9 7 18 0v4q-9 7-18 0z" opacity=".16"/><path d="M50 23c16 0 23 12 23 28S63 80 50 80 27 67 27 51s7-28 23-28z" fill="${piel}"/>`;
 const ropa = (color, extra = '') => `<path d="M12 100c1-11 9-15 24-17q14 9 28 0c15 2 23 6 24 17z" fill="${color}"/>${extra}`;
+const musculosa = (piel, color, extra = '') => ropa(piel, `<path d="M25 100l3-15 9-3q13 13 26 0l9 3 3 15z" fill="${color}"/>${extra}`);
 const cuelloAlto = (color) => `<path d="M38 79q12 8 24 0l2 9q-14 8-28 0z" fill="${color}"/>`;
 const nariz = '<path d="M50 53q-4 7-2 9 2 1.500 5 0" class="linea fina" opacity=".55"/>';
 const barba = (color, op) => `<path d="M27.300 57C28 72 38 80 50 80s22-8 22.700-23C70 64 66 66 60 64.500q-10-3-20 0C34 66 30 64 27.300 57z" fill="${color}" opacity="${op}"/>`;
@@ -75,58 +76,55 @@ const CARAS = {
     ojos: '<g fill="#e0487c" opacity=".75"><path d="M34 51l-8-2 3 4-3 3 8-1zM66 51l8-2-3 4 3 3-8-1z"/></g>' + ojo(40, 52, '#6d93b5', 4.4) + ojo(60, 52, '#6d93b5', 4.4) + '<path d="M34 50q6-6 12 0M54 50q6-6 12 0" class="linea" style="stroke:#2f9bea;stroke-width:3.500"/>',
     encima: '<path d="M33 42q6-3 13 0M54 42q7-3 13 0" class="linea" style="stroke:#b08c50;stroke-width:3"/><path d="M36 69q4-6 14-5 10-1 14 5-7-1-14 0-7-1-14 0z" fill="#b5803f"/><path d="M42 72q9 5 17-1" class="linea" style="stroke:#cf6662"/><circle cx="74" cy="63" r="2.500" fill="none" stroke="#d5d9df" stroke-width="1.600"/>',
   },
+  // Gafas de sol, aros y la moto verde menta.
+  gaby: {
+    atras: '<path d="M70 54c10-3 16 4 13 11s-9 8-14 4z" fill="#2a1d1f"/><path d="M50 16C28 16 23 34 24 52q1 8 3 12h46q2-5 3-12c1-18-5-36-26-36z" fill="#2a1d1f"/>',
+    piel: '#e6ac84',
+    ropa: ropa('#f4f1ec', '<path d="M22 86l-2 14M31 84v16M40 87v13M50 89v11M60 87v13M69 84v16M78 86l2 14M15 91q35 5 70 0M13 97q37 4 74 0" class="linea fina" style="stroke:#3c4152;stroke-width:1.200"/><path d="M41 76l-5 9M59 76l5 9" class="linea" style="stroke:#9fe3dc;stroke-width:2.500"/>'),
+    cara: '<path d="M26 54C22 28 34 17 50 17s28 11 24 37c-1-11-5-19-12-24q-8-5-15-6c-9 5-19 14-21 30z" fill="#2a1d1f"/>',
+    ojos: '',
+    encima: '<path d="M32 42q6-4 13-1M55 41q7-3 13 1" class="linea" style="stroke:#33231f;stroke-width:3"/><path d="M27 46q10-3 21 1h4q11-4 21-1l-3 8q-2 6-9 6-8 0-10-9h-2q-2 9-10 9-7 0-9-6z" fill="#17171c"/><path d="M34 50l5-1M57 50l5-1" class="linea fina" style="stroke:#fff" opacity=".6"/><path d="M39 68q11 3 22 0-3 9-11 9t-11-9z" fill="#c93b46"/><path d="M42 69.500q8 2 16 0l-2 3q-6 1-12 0z" fill="#fff"/><g fill="none" stroke="#d5d9df" stroke-width="1.800"><circle cx="26" cy="66" r="4"/><circle cx="74" cy="66" r="4"/></g><g class="moto"><path d="M24 94l-7-13M76 94l7-13" class="linea fina" style="stroke:#8b949c"/><circle cx="16" cy="79" r="5" fill="#dfe8ee" stroke="#8b949c" stroke-width="1.500"/><circle cx="84" cy="79" r="5" fill="#dfe8ee" stroke="#8b949c" stroke-width="1.500"/><path d="M12 95h76" class="linea" style="stroke:#22262b;stroke-width:6"/><path d="M28 100q0-10 22-10t22 10z" fill="#86dcb5"/><circle cx="50" cy="96" r="3.500" fill="#fff6d0"/></g>',
+  },
+  // Bigote, collar de perlas y auriculares con música.
+  quelo: {
+    atras: '', piel: '#dda077',
+    ropa: musculosa('#dda077', '#4b4e57', '<path d="M36 84q14 11 28 0" class="linea" style="stroke:#fbf3e2;stroke-width:4;stroke-dasharray:.1 4.200"/><path d="M43 94q7-4 14 0l2 6H41z" fill="#e8edf0"/><circle cx="47" cy="97" r="1.500"/><circle cx="53" cy="97" r="1.500"/>'),
+    cara: `${barba('#3b2a25', 0.38)}<path d="M26 49C23 28 33 18 50 18s27 10 24 31c-2-8-3-12-6-16q-18-6-36 0c-3 4-4 8-6 16z" fill="#1f1b1e"/>`,
+    ojos: ojo(39, 51, '#4a2d1e', 4) + ojo(61, 51, '#4a2d1e', 4) + '<path d="M33 49q6-4 12 0M55 49q6-4 12 0" class="linea" style="stroke-width:2.500"/>',
+    encima: '<path d="M32 43q7-6 14-1M54 42q7-5 14 1" class="linea" style="stroke:#241b1c"/><path d="M36 70q4-7 14-5.500 10-1.500 14 5.500-6-2-14-1.500-8-.5-14 1.500z" fill="#241b1c"/><path d="M42 72.500q8 4 16-1" class="linea" style="stroke:#b9605a;stroke-width:3.500"/><path d="M27 53v7M73 53v7" class="linea" style="stroke:#fff"/><circle cx="26" cy="66" r="2.800" fill="none" stroke="#c3c8d0" stroke-width="1.700"/><path d="M26 69q4 4 0 8-4-4 0-8z" fill="#c3c8d0"/><circle cx="74" cy="65" r="2" fill="none" stroke="#d9a02c" stroke-width="1.300"/><g class="nota"><path d="M83 47V33l9-2v13" class="linea fina"/><ellipse cx="80.500" cy="47" rx="3" ry="2.300"/><ellipse cx="89.500" cy="44" rx="3" ry="2.300"/></g>',
+  },
+  // Rulos, gafas finas y cabeza ladeada.
+  cabe: {
+    todo: 'ladea',
+    atras: '', piel: '#eab48e', ropa: musculosa('#eab48e', '#1b1c21'),
+    cara: `${barba('#4a352b', 0.32)}<path d="M26 49c-5-4-4-11 0-14-2-7 4-12 9-12 2-6 10-8 15-5 5-4 13-2 15 3 7-1 11 6 9 12 4 4 4 12 0 16-1-6-3-10-7-13-4 2-7 1-10-1-4 3-9 2-12 0-4 2-8 2-11 1-5 3-7 7-8 13z" fill="#2b2022"/><path d="M35 28q3-4 7-1M48 25q4-4 7 0M61 28q4-3 6 1" class="linea fina" style="stroke:#594344"/>`,
+    ojos: ojo(39, 51, '#4a2d1e', 3.800) + ojo(61, 51, '#4a2d1e', 3.800),
+    encima: '<path d="M32 40q6-3 13 0M55 40q7-3 13 0" class="linea" style="stroke:#2b2022;stroke-width:3"/><g fill="#fff" fill-opacity=".2" stroke="#a9a08c" stroke-width="1.600"><circle cx="39" cy="51" r="9"/><circle cx="61" cy="51" r="9"/><path d="M48 50q2-2 4 0M30 49l-4-1M70 49l4-1" fill="none"/></g><path d="M39 69q3-4 11-3.500 8-.5 11 3.500-5-1-11-1t-11 1z" fill="#3a2a26"/><path d="M41 71q10 7 18-2" class="linea" style="stroke:#c0655c;stroke-width:3.500"/>',
+  },
+  // Flequillo, melena negra, campera rosa y un guiño.
+  ali: {
+    atras: '<path d="M50 14C26 14 20 33 22 52c1 14-3 24-10 32 10 5 22 5 28-2h20c6 7 18 7 28 2-7-8-11-18-10-32 2-19-4-38-28-38z" fill="#1c191e"/>',
+    piel: '#f2bfa0', ropa: ropa('#f3b9ad', `<path d="M38 80l-12 6 10 12 10-9zM62 80l12 6-10 12-10-9z" fill="#f8cabf" stroke="#d99a8d"/>${cuelloAlto('#3430b8')}<path d="M44 88h12l-3 12h-6z" fill="#3430b8"/><circle cx="35" cy="92" r="1.500" fill="#6b5a48"/><circle cx="65" cy="92" r="1.500" fill="#6b5a48"/>`),
+    cara: '<g fill="#ea7f78" opacity=".4"><ellipse cx="34" cy="62" rx="5" ry="3.500"/><ellipse cx="66" cy="62" rx="5" ry="3.500"/></g><path d="M26 58C21 30 32 16 50 16s29 14 24 42c-2-6-3-11-5-16l-5-2-4 1-4-3-5 2-5-2-5 3-5-1-5 3c-2 4-3 9-5 15z" fill="#1c191e"/><path d="M43 23q-4 6-4 13M57 23q4 6 4 13" class="linea fina" style="stroke:#45404a"/><circle cx="37" cy="66" r=".9" fill="#7a4a3a"/><circle cx="64" cy="57" r=".9" fill="#7a4a3a"/>',
+    ojos: ojo(39, 53, '#5a3a25', 4.400) + '<path d="M33 51q6-5 12 0" class="linea" style="stroke-width:2.500"/>',
+    encima: '<path d="M32 45q6-4 13-1M55 44q7-3 13 1" class="linea" style="stroke:#1c191e"/><g class="guino">' + ojo(61, 53, '#5a3a25', 4.400) + '<path d="M55 51q6-5 12 0" class="linea" style="stroke-width:2.500"/></g><path d="M40 69q10 8 20 0" class="linea" style="stroke:#cf5f62"/><path d="M38 68l-1.500-1.500M62 68l1.500-1.500" class="linea fina" opacity=".4"/>',
+  },
+  // Mullet, gafas estilo Matrix y el perro que se asoma.
+  tomi: {
+    atras: '<g class="perro"><path d="M9 64h17l8 36H13z" fill="#d99a55"/><path d="M6 42q-7 2-6 13 5 0 8-5zM29 42q7 2 6 13-5 0-8-5z" fill="#b9773a"/><path d="M17 36c9 0 13 8 12 18s-5 16-12 16S6 64 5 54s3-18 12-18z" fill="#d99a55"/><path d="M17 50q8 4 6 13-2 7-6 7t-6-7q-2-9 6-13z" fill="#f3dcb8"/><circle cx="11" cy="51" r="2.300"/><circle cx="23" cy="51" r="2.300"/><ellipse cx="17" cy="58" rx="3.500" ry="2.600"/><path d="M13 64q4 3 8 0" class="linea fina"/></g><path d="M50 16C29 16 24 33 25 50c0 14-1 22-6 29q9 4 17-1h28q9 5 18 1c-6-8-7-16-7-29 0-17-4-34-25-34z" fill="#3f2a22"/>',
+    piel: '#efc0a0', ropa: ropa('#2c3348', `<path d="M37 82l-9 4 8 14h28l8-14-9-4z" fill="#1c2030"/>${cuelloAlto('#15161b')}<path d="M40 88h20v12H40z" fill="#15161b"/><path d="M24 84l28 16" class="linea" style="stroke:#6a7078;stroke-width:5"/>`),
+    cara: `${barba('#5a463a', 0.25)}<path d="M26 50C23 28 33 17 50 17s27 11 24 33c-1-6-3-10-5-14l-4 1-3-3-4 2-4-3-4 2-4-2-4 3-4-2-3 3-4-1c-2 4-4 8-5 14z" fill="#3f2a22"/>`,
+    ojos: '',
+    encima: '<path d="M32 43q6-3 13-1M55 42q7-2 13 1" class="linea" style="stroke:#4d382d;stroke-width:3"/><path d="M29 47l18 1 1 7q-1 4-5 4h-8q-4 0-5-4zM71 47l-18 1-1 7q1 4 5 4h8q4 0 5-4z" fill="#3a3140" stroke="#17171c" stroke-width="2"/><path d="M47 49q3-2 6 0M29 48l-3 2M71 48l3 2" class="linea fina"/><path d="M33 51l6-.5M57 51l6-.5" class="linea fina" style="stroke:#fff" opacity=".6"/><path d="M38 69q5-4 12-3 7-1 12 3-6-1.500-12-1t-12 1z" fill="#4d382d"/><path d="M42 73h16" class="linea" style="stroke:#cf7a72"/><circle cx="26" cy="66" r="4" fill="none" stroke="#d5d9df" stroke-width="1.700"/>',
+  },
 };
 
-/* Monstruitos provisionales para quien todavía no tiene su cara dibujada. */
-const FORMAS = {
-  bola: '<circle cx="50" cy="54" r="35"/>',
-  huevo: '<path d="M50 18c20 0 32 24 32 42S68 90 50 90 18 78 18 60s12-42 32-42z"/>',
-  taco: '<rect x="17" y="22" width="66" height="67" rx="18"/>',
-  gota: '<path d="M50 12c6 14 33 27 33 48a33 30 0 0 1-66 0c0-21 27-34 33-48z"/>',
-  nube: '<path d="M30 88a17 17 0 0 1-9-32 17 17 0 0 1 14-27 18 18 0 0 1 32 1 17 17 0 0 1 13 27 17 17 0 0 1-10 31z"/>',
-  flan: '<path d="M28 26h44c5 0 8 3 9 8l8 48c1 5-2 8-7 8H18c-5 0-8-3-7-8l8-48c1-5 4-8 9-8z"/>',
-  fantasma: '<path d="M18 90V52a32 32 0 0 1 64 0v38l-11-8-10 8-11-8-11 8-10-8z"/>',
-};
-const OJOS = {
-  dos: '<circle cx="38" cy="50" r="8" fill="#fff"/><circle cx="62" cy="50" r="8" fill="#fff"/><circle cx="39" cy="51" r="4"/><circle cx="61" cy="51" r="4"/>',
-  uno: '<circle cx="50" cy="48" r="14" fill="#fff"/><circle cx="51" cy="49" r="7"/><circle cx="54" cy="46" r="2" fill="#fff"/>',
-  puntos: '<circle cx="38" cy="50" r="5"/><circle cx="62" cy="50" r="5"/>',
-  tres: '<g fill="#fff"><circle cx="32" cy="52" r="7"/><circle cx="50" cy="45" r="7"/><circle cx="68" cy="52" r="7"/></g><circle cx="32" cy="53" r="3.5"/><circle cx="50" cy="46" r="3.5"/><circle cx="68" cy="53" r="3.5"/>',
-  gafas: '<path d="M22 43h56l-3 13a9 9 0 0 1-9 6h-3a9 9 0 0 1-9-7l-1-4h-6l-1 4a9 9 0 0 1-9 7h-3a9 9 0 0 1-9-6z"/><path d="M31 47l-3 8M59 47l-3 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
-};
-const BOCAS = {
-  sonrisa: '<path d="M38 68q12 11 24 0" class="linea"/>',
-  risa: '<path d="M36 66h28a14 14 0 0 1-28 0z"/><path d="M43 76a10 10 0 0 1 14 0 13 13 0 0 1-14 0z" fill="#e5383b"/>',
-  diente: '<path d="M37 68q13 9 26 0" class="linea"/><path d="M45 71h8v7h-8z" fill="#fff"/>',
-  lado: '<path d="M42 72q12 1 20-7" class="linea"/>',
-  oh: '<ellipse cx="50" cy="71" rx="6" ry="7"/>',
-  lengua: '<path d="M36 67q14 9 28 0" class="linea"/><path d="M51 71v5a5 5 0 0 0 10 0v-7z" fill="#e5383b"/>',
-};
-const CABEZAS = {
-  antenas: '<path d="M37 26Q32 14 26 11M63 26q5-12 11-15" class="linea"/><circle cx="25" cy="10" r="5"/><circle cx="75" cy="10" r="5"/>',
-  cuernos: '<path d="M29 34Q16 26 20 9q8 11 21 14zM71 34q13-8 9-25-8 11-21 14z" fill="#fff6d8"/>',
-  hoja: '<path d="M50 24V12" class="linea"/><path d="M50 14q2-13 19-12-2 14-19 12z" fill="#2fa84f"/>',
-  cresta: '<path d="M32 28l2-19 10 11 6-17 7 17 10-11 1 19z" fill="#e5383b"/>',
-  gorro: '<path d="M22 34a28 25 0 0 1 56 0z" fill="#2b7de9"/><path d="M18 32h64v8H18z" fill="#fff"/><circle cx="50" cy="9" r="6" fill="#fff"/>',
-  corona: '<path d="M28 31l-3-22 14 10 11-15 11 15 14-10-3 22z" fill="#ffcf3f"/>',
-  pelos: '<path d="M42 24Q38 12 30 10M50 22V6M58 24q4-12 12-14" class="linea"/>',
-};
-// [color, forma, ojos, boca, cabeza]
-const PERSONAJES = {
-  quelo: ['#2fb58a', 'gota', 'uno', 'sonrisa', null],
-  cabe: ['#7c9cf5', 'taco', 'gafas', 'lado', 'antenas'],
-  gaby: ['#f28bb3', 'nube', 'puntos', 'risa', null],
-  tomi: ['#8fce5a', 'flan', 'tres', 'diente', 'antenas'],
-  ali: ['#b58af0', 'fantasma', 'dos', 'oh', 'corona'],
-};
-
-const dibujo = (c) => `${c.atras}${cabezaDe(c.piel, c.orejas)}${c.ropa}${c.cara}${c.fijo || ''}<g class="${c.gesto || ''}"><g class="ojos">${c.ojos}</g></g>${c.sinNariz ? '' : nariz}${c.encima}`;
-const monstruo = ([color, forma, ojos, boca, cabeza]) => `${cabeza ? `<g class="cabeza">${CABEZAS[cabeza]}</g>` : ''}<g fill="${color}">${FORMAS[forma]}</g><g class="${ojos === 'gafas' ? '' : 'ojos'}">${OJOS[ojos]}</g>${BOCAS[boca]}`;
+const dibujo = (c) => `<g class="${c.todo || ''}">${c.atras}${cabezaDe(c.piel, c.orejas)}${c.ropa}${c.cara}${c.fijo || ''}<g class="${c.gesto || ''}"><g class="ojos">${c.ojos}</g></g>${c.sinNariz ? '' : nariz}${c.encima}</g>`;
 
 /** Pinta la cara de alguien: la suya si es del grupo, o su emoji si es un invitado. */
 function cara(avatar, extra = '') {
   const key = String(avatar).slice(1);
-  const dentro = avatar[0] !== '@' ? '' : Object.hasOwn(CARAS, key) ? dibujo(CARAS[key]) : Object.hasOwn(PERSONAJES, key) ? monstruo(PERSONAJES[key]) : '';
+  const dentro = avatar[0] !== '@' ? '' : Object.hasOwn(CARAS, key) ? dibujo(CARAS[key]) : '';
   if (!dentro) return `<span class="cara emoji ${extra}">${esc(avatar[0] === '@' ? '🙂' : avatar)}</span>`;
   // Cada uno parpadea a su ritmo.
   const delay = -([...key].reduce((n, l) => n + l.charCodeAt(0), 0) % 48 / 10);
